@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VELORA | Reservations</title>
+    <link rel="stylesheet" href="css/style.css" />
+    <link rel="stylesheet" href="css/pages.css" />
+  </head>
+
+  <body>
+    <nav>
+      <a class="logo" href="index.html">VELORA</a>
+      <div>
+        <ul>
+          <li><a href="index.html">Home</a></li>
+          <li><a href="index.html#story">Our Story</a></li>
+          <li><a href="menu.html">Menu</a></li>
+          <li><a href="index.html#gallery">Gallery</a></li>
+          <li><a href="reservations.html">Reservations</a></li>
+          <li><a href="contact.html">Contact</a></li>
+        </ul>
+      </div>
+    </nav>
+
+    <main class="inner-page">
+      <header class="page-heading">
+        <p class="page-eyebrow">Your Table Awaits</p>
+        <h1>Reserve a Table</h1>
+        <p>Make your next dining experience memorable.</p>
+      </header>
+
+      <section class="reservation-section">
+        <form id="reservation-form" class="reservation-form">
+          <div class="form-group">
+            <label for="customerName">Full Name</label>
+            <input
+              type="text"
+              id="customerName"
+              name="customerName"
+              placeholder="Enter your name"
+              required
+              maxlength="100"
+            />
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input
+                type="email"
+                id="email"
+                name="email"
+                placeholder="Enter your email"
+                required
+                maxlength="150"
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="phone">Phone Number</label>
+              <input
+                type="tel"
+                id="phone"
+                name="phone"
+                placeholder="Enter your phone number"
+                required
+                maxlength="20"
+              />
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="reservationDate">Reservation Date</label>
+              <input
+                type="date"
+                id="reservationDate"
+                name="reservationDate"
+                required
+              />
+            </div>
+
+            <div class="form-group">
+              <label for="reservationTime">Reservation Time</label>
+              <input
+                type="time"
+                id="reservationTime"
+                name="reservationTime"
+                required
+              />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="guests">Number of Guests</label>
+            <input
+              type="number"
+              id="guests"
+              name="guests"
+              min="1"
+              value="2"
+              required
+            />
+          </div>
+
+          <div class="form-group">
+            <label for="specialRequest">Special Requests (Optional)</label>
+            <textarea
+              id="specialRequest"
+              name="specialRequest"
+              rows="4"
+              placeholder="Any special requests?"
+              maxlength="500"
+            ></textarea>
+          </div>
+
+          <div class="form-trap" aria-hidden="true">
+            <label for="website">Leave this field empty</label>
+            <input
+              type="text"
+              id="website"
+              name="website"
+              tabindex="-1"
+              autocomplete="off"
+            />
+          </div>
+
+          <button type="submit" class="reservation-submit">
+            Request Reservation
+          </button>
+
+          <p id="reservation-message" role="status" aria-live="polite"></p>
+        </form>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <div class="footer-container">
+        <div class="footer-brand">
+          <h2>VELORA</h2>
+          <p>Where Every Flavour Tells a Story.</p>
+        </div>
+
+        <div class="footer-links">
+          <h3>Quick Links</h3>
+          <ul>
+            <li><a href="index.html">Home</a></li>
+            <li><a href="menu.html">Menu</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+
+    <script src="js/config.js"></script>
+    <script src="js/api.js"></script>
+    <script src="js/reservations.js"></script>
+  </body>
+</html>

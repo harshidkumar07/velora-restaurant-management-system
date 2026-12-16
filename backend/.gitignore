@@ -1,0 +1,35 @@
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Java / Maven
+backend/target/
+backend/build/
+backend/.mvn/wrapper/maven-wrapper.jar
+
+# Frontend dependencies and build output
+frontend/node_modules/
+frontend/dist/
+frontend/build/
+
+# IDE files
+.vscode/
+.idea/
+
+# macOS files
+.DS_Store
+**/.DS_Store
+
+# Logs
+*.log
+
+# Session cookies and sensitive files
+cookies.txt
+admin-cookies.txt
+**/cookies.txt
+**/admin-cookies.txt
+
+# Internal audit files
+VELORA-AUDIT.txt
+VELORA-BACKEND-AUDIT.txt

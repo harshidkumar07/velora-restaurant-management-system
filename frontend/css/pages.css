@@ -1,0 +1,320 @@
+/* Inner pages */
+
+.inner-page {
+  min-height: 70vh;
+  padding: 150px 8% 100px;
+  background: var(--color-black);
+}
+
+.page-heading {
+  text-align: center;
+  margin-bottom: 65px;
+}
+
+.page-eyebrow {
+  color: var(--color-gold);
+  text-transform: uppercase;
+  letter-spacing: 4px;
+  font-size: 12px;
+}
+
+.page-heading h1 {
+  color: var(--color-ivory);
+  font-family: "Cormorant Garamond", serif;
+  font-size: clamp(48px, 6vw, 76px);
+  font-weight: 500;
+  margin: 12px 0;
+}
+
+.page-heading > p:last-child {
+  color: var(--color-muted);
+  font-size: 15px;
+}
+
+/* Menu categories */
+
+.menu-categories {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 14px;
+  margin-bottom: 45px;
+}
+
+.category-btn {
+  background: transparent;
+  color: var(--color-ivory);
+  border: 1px solid var(--color-border);
+  padding: 11px 25px;
+  font-family: "Jost", sans-serif;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.category-btn:hover,
+.category-btn.active {
+  background: var(--color-wine);
+  border-color: var(--color-gold);
+  color: var(--color-ivory);
+}
+
+/* Menu items */
+
+.menu-items {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 30px;
+}
+
+.menu-card {
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+  transition:
+    transform 0.3s ease,
+    border-color 0.3s ease;
+}
+
+.menu-card:hover {
+  transform: translateY(-5px);
+  border-color: var(--color-gold);
+}
+
+.menu-card img {
+  width: 100%;
+  height: 260px;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+  background: var(--color-panel);
+}
+
+.menu-card-content {
+  padding: 24px;
+}
+
+.menu-card-content h3 {
+  color: var(--color-ivory);
+  font-family: "Cormorant Garamond", serif;
+  font-size: 27px;
+  font-weight: 500;
+  margin-bottom: 10px;
+}
+
+.menu-card-content p {
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 18px;
+}
+
+.menu-card-content span {
+  color: var(--color-gold);
+  font-size: 17px;
+}
+
+.menu-message {
+  grid-column: 1 / -1;
+  text-align: center;
+  color: var(--color-muted);
+  padding: 40px 0;
+}
+
+/* Responsive */
+
+@media (max-width: 900px) {
+  .menu-items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  .inner-page {
+    padding: 120px 6% 70px;
+  }
+
+  .menu-items {
+    grid-template-columns: 1fr;
+  }
+
+  .menu-card img {
+    height: 210px;
+  }
+}
+
+/* Reservation page */
+
+.reservation-section {
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.reservation-form {
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  padding: 45px;
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 23px;
+}
+
+.form-group label {
+  color: var(--color-ivory);
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+.form-group input,
+.form-group textarea {
+  width: 100%;
+  padding: 14px 15px;
+  background: var(--color-black);
+  border: 1px solid var(--color-border);
+  color: var(--color-ivory);
+  font-family: "Jost", sans-serif;
+  font-size: 14px;
+  outline: none;
+}
+
+.form-group input:focus,
+.form-group textarea:focus {
+  border-color: var(--color-gold);
+}
+
+.form-group input::placeholder,
+.form-group textarea::placeholder {
+  color: var(--color-muted);
+  opacity: 0.7;
+}
+
+.form-group textarea {
+  resize: vertical;
+}
+
+.reservation-submit {
+  width: 100%;
+  padding: 15px;
+  background: var(--color-wine);
+  border: 1px solid var(--color-gold);
+  color: var(--color-ivory);
+  font-family: "Jost", sans-serif;
+  font-size: 14px;
+  letter-spacing: 1px;
+  cursor: pointer;
+  transition: 0.3s ease;
+}
+
+.reservation-submit:hover {
+  background: var(--color-gold);
+  color: var(--color-black);
+}
+
+#reservation-message {
+  margin-top: 20px;
+  text-align: center;
+  color: var(--color-gold);
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .reservation-form {
+    padding: 25px 18px;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}
+
+/* Contact page */
+
+.contact-section {
+  max-width: 850px;
+  margin: 0 auto;
+}
+
+.contact-form {
+  background: var(--color-panel);
+  border: 1px solid var(--color-border);
+  padding: 45px;
+}
+
+.contact-form .form-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+}
+
+.contact-form .form-group {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  margin-bottom: 23px;
+}
+
+.contact-form label {
+  color: var(--color-ivory);
+  font-size: 14px;
+  letter-spacing: 0.5px;
+}
+
+.contact-form input,
+.contact-form textarea {
+  width: 100%;
+  padding: 14px 15px;
+  background: var(--color-black);
+  border: 1px solid var(--color-border);
+  color: var(--color-ivory);
+  font-family: "Jost", sans-serif;
+  font-size: 14px;
+  outline: none;
+}
+
+.contact-form input:focus,
+.contact-form textarea:focus {
+  border-color: var(--color-gold);
+}
+
+.contact-form input::placeholder,
+.contact-form textarea::placeholder {
+  color: var(--color-muted);
+  opacity: 0.7;
+}
+
+.contact-form textarea {
+  resize: vertical;
+}
+
+.contact-form .reservation-submit:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+#contact-message {
+  margin-top: 20px;
+  text-align: center;
+  color: var(--color-gold);
+  font-size: 14px;
+}
+
+@media (max-width: 600px) {
+  .contact-form {
+    padding: 25px 18px;
+  }
+
+  .contact-form .form-row {
+    grid-template-columns: 1fr;
+    gap: 0;
+  }
+}

@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>VELORA | Admin Dashboard</title>
+    <link rel="stylesheet" href="../css/style.css" />
+    <link rel="stylesheet" href="../css/pages.css" />
+    <link rel="stylesheet" href="../css/admin.css" />
+  </head>
+
+  <body class="admin-dashboard">
+    <header class="dashboard-header">
+      <a href="../index.html" class="logo">VELORA</a>
+      <div class="dashboard-header-actions">
+        <span>Admin Panel</span>
+        <button id="logout-btn" class="logout-btn">Logout</button>
+      </div>
+    </header>
+
+    <main class="dashboard-container">
+      <section class="dashboard-welcome">
+        <p class="page-eyebrow">Restaurant Management</p>
+        <h1>Dashboard</h1>
+        <p>Manage your menu, tables, reservations and customer enquiries.</p>
+      </section>
+
+      <section class="dashboard-stats">
+        <article class="stat-card">
+          <span>Menu Items</span>
+          <h2 id="menu-count">—</h2>
+        </article>
+        <article class="stat-card">
+          <span>Reservations</span>
+          <h2 id="reservation-count">—</h2>
+        </article>
+        <article class="stat-card">
+          <span>Enquiries</span>
+          <h2 id="enquiry-count">—</h2>
+        </article>
+      </section>
+
+      <section class="dashboard-section">
+        <h2>Menu Categories</h2>
+        <div class="dashboard-panel">
+          <div class="panel-heading">
+            <h3>Categories</h3>
+            <button id="add-category-btn" class="admin-action-btn">
+              Add Category
+            </button>
+          </div>
+
+          <form id="category-form" class="admin-form" hidden>
+            <h3 id="category-form-title">Add Category</h3>
+            <input type="hidden" id="category-id" />
+
+            <div class="form-group">
+              <label for="category-name">Category Name</label>
+              <input id="category-name" type="text" maxlength="100" required />
+            </div>
+
+            <div class="form-group">
+              <label for="category-description">Description</label>
+              <textarea
+                id="category-description"
+                rows="3"
+                maxlength="500"
+              ></textarea>
+            </div>
+
+            <label class="admin-checkbox">
+              <input id="category-active" type="checkbox" checked />
+              Active
+            </label>
+
+            <div class="admin-form-actions">
+              <button type="submit" class="admin-action-btn">
+                Save Category
+              </button>
+              <button
+                type="button"
+                id="cancel-category-btn"
+                class="admin-secondary-btn"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+
+          <div id="category-management"></div>
+        </div>
+      </section>
+
+      <section class="dashboard-section">
+        <h2>Menu Management</h2>
+        <div class="dashboard-panel">
+          <div class="panel-heading">
+            <h3>Menu Items</h3>
+            <button id="add-menu-btn" class="admin-action-btn">
+              Add Menu Item
+            </button>
+          </div>
+
+          <form id="menu-item-form" class="admin-form" hidden>
+            <h3 id="menu-form-title">Add Menu Item</h3>
+            <input type="hidden" id="menu-item-id" />
+
+            <div class="form-group">
+              <label for="menu-name">Item Name</label>
+              <input id="menu-name" type="text" maxlength="100" required />
+            </div>
+
+            <div class="form-group">
+              <label for="menu-description">Description</label>
+              <textarea
+                id="menu-description"
+                rows="3"
+                maxlength="500"
+              ></textarea>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="menu-price">Price (₹)</label>
+                <input
+                  id="menu-price"
+                  type="number"
+                  min="0.01"
+                  step="0.01"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="menu-category">Category</label>
+                <select id="menu-category" required>
+                  <option value="">Select category</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="menu-image">Image URL (Optional)</label>
+              <input id="menu-image" type="url" maxlength="500" />
+            </div>
+
+            <div class="form-group">
+              <label>
+                <input id="menu-available" type="checkbox" checked />
+                Available for customers
+              </label>
+            </div>
+
+            <div class="admin-form-actions">
+              <button type="submit" class="admin-action-btn">
+                Save Menu Item
+              </button>
+              <button
+                type="button"
+                id="cancel-menu-btn"
+                class="admin-secondary-btn"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+
+          <div id="menu-management"></div>
+        </div>
+      </section>
+
+      <section class="dashboard-section">
+        <h2>Table Management</h2>
+
+        <div class="dashboard-panel">
+          <div class="panel-heading">
+            <h3>Restaurant Tables</h3>
+            <button id="add-table-btn" class="admin-action-btn">
+              Add Table
+            </button>
+          </div>
+
+          <form id="table-form" class="admin-form" hidden>
+            <h3 id="table-form-title">Add Table</h3>
+            <input type="hidden" id="table-id" />
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="table-number">Table Number</label>
+                <input
+                  id="table-number"
+                  type="text"
+                  maxlength="50"
+                  placeholder="e.g. T01"
+                  required
+                />
+              </div>
+
+              <div class="form-group">
+                <label for="table-capacity">Seating Capacity</label>
+                <input id="table-capacity" type="number" min="1" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="table-area">Seating Area</label>
+              <select id="table-area" required>
+                <option value="">Select seating area</option>
+                <option value="Indoor">Indoor</option>
+                <option value="Outdoor">Outdoor</option>
+                <option value="Private">Private</option>
+              </select>
+            </div>
+
+            <label class="admin-checkbox">
+              <input id="table-active" type="checkbox" checked />
+              Active
+            </label>
+
+            <div class="admin-form-actions">
+              <button type="submit" class="admin-action-btn">Save Table</button>
+              <button
+                type="button"
+                id="cancel-table-btn"
+                class="admin-secondary-btn"
+              >
+                Cancel
+              </button>
+            </div>
+          </form>
+
+          <div id="table-management">
+            <p class="dashboard-loading">Loading tables...</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="dashboard-section">
+        <h2>Reservations</h2>
+        <div class="dashboard-panel" id="reservation-management">
+          <p class="dashboard-loading">Loading reservations...</p>
+        </div>
+      </section>
+
+      <section class="dashboard-section">
+        <h2>Customer Enquiries</h2>
+        <div class="dashboard-panel" id="enquiry-management">
+          <p class="dashboard-loading">Loading enquiries...</p>
+        </div>
+      </section>
+
+      <p id="dashboard-message" role="status" aria-live="polite"></p>
+    </main>
+
+    <script src="../js/config.js"></script>
+    <script src="../js/api.js"></script>
+    <script src="../js/admin.js"></script>
+  </body>
+</html>

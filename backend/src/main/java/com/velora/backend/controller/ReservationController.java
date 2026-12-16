@@ -1,0 +1,204 @@
+package com.velora.backend.controller;
+
+import com.velora.backend.dto.ReservationRequest;
+import com.velora.backend.entity.Reservation;
+import com.velora.backend.entity.RestaurantTable;
+import com.velora.backend.enums.ReservationStatus;
+import com.velora.backend.repository.ReservationRepository;
+import com.velora.backend.repository.RestaurantTableRepository;
+import com.velora.backend.service.RateLimitService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.server.ResponseStatusException;
+
+import java.time.LocalTime;
+import java.util.List;
+
+@RestController
+@RequestMapping("/api/reservations")
+public class ReservationController {
+
+    private static final LocalTime LUNCH_START = LocalTime.of(11, 0);
+    private static final LocalTime LUNCH_END = LocalTime.of(15, 0);
+    private static final LocalTime DINNER_START = LocalTime.of(19, 0);
+    private static final LocalTime DINNER_END = LocalTime.of(23, 0);
+
+    private final ReservationRepository reservationRepository;
+    private final RestaurantTableRepository tableRepository;
+    private final RateLimitService rateLimitService;
+
+    public ReservationController(
+            ReservationRepository reservationRepository,
+            RestaurantTableRepository tableRepository,
+            RateLimitService rateLimitService) {
+        this.reservationRepository = reservationRepository;
+        this.tableRepository = tableRepository;
+        this.rateLimitService = rateLimitService;
+    }
+
+    @GetMapping
+    public List<Reservation> getReservations() {
+        return reservationRepository.findAll();
+    }
+
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Reservation createReservation(
+            @Valid @RequestBody ReservationRequest request,
+            HttpServletRequest httpRequest) {
+
+        if (request.getWebsite() != null &&
+                !request.getWebsite().isBlank()) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Unable to process reservation request");
+        }
+
+        rateLimitService.checkLimit("reservation", httpRequest);
+
+        validateReservationTime(request.getReservationTime());
+        validateGuestCapacity(request.getGuests());
+
+        Reservation reservation = new Reservation();
+
+        reservation.setCustomerName(request.getCustomerName());
+        reservation.setEmail(request.getEmail());
+        reservation.setPhone(request.getPhone());
+        reservation.setReservationDate(request.getReservationDate());
+        reservation.setReservationTime(request.getReservationTime());
+        reservation.setGuests(request.getGuests());
+        reservation.setSpecialRequest(request.getSpecialRequest());
+
+        reservation.setStatus(ReservationStatus.PENDING.name());
+        reservation.setRestaurantTable(null);
+
+        return reservationRepository.save(reservation);
+    }
+
+    private void validateReservationTime(LocalTime time) {
+        LocalTime reservationEnd = time.plusHours(2);
+
+        boolean validLunch =
+                !time.isBefore(LUNCH_START) &&
+                !reservationEnd.isAfter(LUNCH_END);
+
+        boolean validDinner =
+                !time.isBefore(DINNER_START) &&
+                !reservationEnd.isAfter(DINNER_END);
+
+        if (!validLunch && !validDinner) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Reservations are available from 11 AM to 3 PM and 7 PM to 11 PM. Each reservation lasts 2 hours.");
+        }
+    }
+
+    private void validateGuestCapacity(int guests) {
+        boolean suitableTableExists = tableRepository.findAll()
+                .stream()
+                .anyMatch(table ->
+                        table.isActive() &&
+                        table.getCapacity() >= guests
+                );
+
+        if (!suitableTableExists) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "No active table can accommodate the requested number of guests");
+        }
+    }
+
+    @PutMapping("/{id}/status")
+    public Reservation updateStatus(
+            @PathVariable Long id,
+            @RequestBody ReservationStatus status) {
+
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Reservation not found"));
+
+        reservation.setStatus(status.name());
+        return reservationRepository.save(reservation);
+    }
+
+    @PutMapping("/{id}/table/{tableId}")
+    public Reservation assignTable(
+            @PathVariable Long id,
+            @PathVariable Long tableId) {
+
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Reservation not found"));
+
+        RestaurantTable table = tableRepository.findById(tableId)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Table not found"));
+
+        if (!table.isActive()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT, "Table is inactive");
+        }
+
+        if (table.getCapacity() < reservation.getGuests()) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Table capacity is insufficient");
+        }
+
+        if (ReservationStatus.CANCELLED.name().equals(reservation.getStatus())) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Cannot assign a table to a cancelled reservation");
+        }
+
+        LocalTime newStart = reservation.getReservationTime();
+        LocalTime newEnd = newStart.plusHours(2);
+
+        List<Reservation> existingReservations =
+                reservationRepository
+                        .findByRestaurantTable_IdAndReservationDateAndStatusNotAndIdNot(
+                                tableId,
+                                reservation.getReservationDate(),
+                                ReservationStatus.CANCELLED.name(),
+                                id
+                        );
+
+        System.out.println("Checking table: " + table.getTableNumber());
+
+        boolean alreadyBooked = existingReservations.stream()
+                .peek(other -> System.out.println(
+                        "FOUND: ID=" + other.getId()
+                        + ", TIME=" + other.getReservationTime()
+                        + ", TABLE=" + other.getRestaurantTable().getTableNumber()
+                ))
+                .anyMatch(other -> {
+                    LocalTime existingStart = other.getReservationTime();
+                    LocalTime existingEnd = existingStart.plusHours(2);
+
+                    return newStart.isBefore(existingEnd)
+                            && existingStart.isBefore(newEnd);
+                });
+
+        if (alreadyBooked) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Table is already assigned during this reservation time");
+        }
+
+        reservation.setRestaurantTable(table);
+        return reservationRepository.save(reservation);
+    }
+
+    @DeleteMapping("/{id}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteReservation(@PathVariable Long id) {
+
+        Reservation reservation = reservationRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(
+                        HttpStatus.NOT_FOUND, "Reservation not found"));
+
+        reservationRepository.delete(reservation);
+    }
+}
