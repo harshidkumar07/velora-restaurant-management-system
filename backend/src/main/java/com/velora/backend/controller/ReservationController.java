@@ -13,6 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
+import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
@@ -58,7 +59,11 @@ public class ReservationController {
 
         rateLimitService.checkLimit("reservation", httpRequest);
 
-        validateReservationTime(request.getReservationTime());
+        validateReservationDateTime(
+                request.getReservationDate(),
+                request.getReservationTime()
+        );
+
         validateGuestCapacity(request.getGuests());
 
         Reservation reservation = new Reservation();
@@ -75,6 +80,26 @@ public class ReservationController {
         reservation.setRestaurantTable(null);
 
         return reservationRepository.save(reservation);
+    }
+
+    private void validateReservationDateTime(
+            LocalDate date,
+            LocalTime time) {
+
+        if (date.isBefore(LocalDate.now())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Reservations cannot be made for past dates");
+        }
+
+        if (date.isEqual(LocalDate.now()) &&
+                !time.isAfter(LocalTime.now())) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST,
+                    "Reservations cannot be made for past times");
+        }
+
+        validateReservationTime(time);
     }
 
     private void validateReservationTime(LocalTime time) {
@@ -119,7 +144,43 @@ public class ReservationController {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Reservation not found"));
 
+        RestaurantTable assignedTable = reservation.getRestaurantTable();
+
+        boolean isActivating =
+                !ReservationStatus.CANCELLED.name().equals(status.name());
+
+        if (assignedTable != null && isActivating) {
+
+            LocalTime newStart = reservation.getReservationTime();
+            LocalTime newEnd = newStart.plusHours(2);
+
+            List<Reservation> existingReservations =
+                    reservationRepository
+                            .findByRestaurantTable_IdAndReservationDateAndStatusNotAndIdNot(
+                                    assignedTable.getId(),
+                                    reservation.getReservationDate(),
+                                    ReservationStatus.CANCELLED.name(),
+                                    id
+                            );
+
+            boolean alreadyBooked = existingReservations.stream()
+                    .anyMatch(other -> {
+                        LocalTime existingStart = other.getReservationTime();
+                        LocalTime existingEnd = existingStart.plusHours(2);
+
+                        return newStart.isBefore(existingEnd)
+                                && existingStart.isBefore(newEnd);
+                    });
+
+            if (alreadyBooked) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Cannot update status. This table is already booked during this time.");
+            }
+        }
+
         reservation.setStatus(status.name());
+
         return reservationRepository.save(reservation);
     }
 

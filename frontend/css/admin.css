@@ -363,13 +363,17 @@
   color: var(--color-champagne);
 }
 
+/* Admin tables */
+
 .admin-table-wrapper {
   width: 100%;
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
 }
 
 .admin-table {
   width: 100%;
+  min-width: 1200px;
   border-collapse: collapse;
   text-align: left;
 }

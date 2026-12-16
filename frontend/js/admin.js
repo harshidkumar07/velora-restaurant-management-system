@@ -332,8 +332,10 @@ if (menuContainer) {
     menuForm.reset();
     document.getElementById("menu-item-id").value = "";
     document.getElementById("menu-form-title").textContent = "Add Menu Item";
+    document.getElementById("menu-available").checked = true;
 
     updateCategoryOptions();
+
     menuForm.hidden = false;
     menuForm.scrollIntoView({ behavior: "smooth" });
   });
@@ -354,6 +356,7 @@ if (menuContainer) {
       price: Number(document.getElementById("menu-price").value),
       imageUrl: document.getElementById("menu-image").value.trim(),
       categoryId: Number(document.getElementById("menu-category").value),
+      available: document.getElementById("menu-available").checked,
     };
 
     try {
@@ -388,6 +391,7 @@ if (menuContainer) {
         item.description || "";
       document.getElementById("menu-price").value = item.price;
       document.getElementById("menu-image").value = item.imageUrl || "";
+      document.getElementById("menu-available").checked = item.available;
 
       updateCategoryOptions();
 
@@ -412,6 +416,7 @@ if (menuContainer) {
       }
     }
   });
+
   // Table management
 
   function renderTables() {
@@ -484,6 +489,7 @@ if (menuContainer) {
     event.preventDefault();
 
     const id = document.getElementById("table-id").value;
+
     const table = {
       tableNumber: document.getElementById("table-number").value.trim(),
       capacity: Number(document.getElementById("table-capacity").value),
@@ -499,9 +505,11 @@ if (menuContainer) {
 
       tableForm.hidden = true;
       resetTableForm();
+
       showMessage(
         id ? "Table updated successfully." : "Table added successfully.",
       );
+
       await loadDashboard();
     } catch (error) {
       showMessage(error.message || "Unable to save table.", true);
@@ -514,6 +522,7 @@ if (menuContainer) {
 
     const id = Number(button.dataset.id);
     const table = tables.find((item) => Number(item.id) === id);
+
     if (!table) return;
 
     if (button.dataset.action === "edit-table") {
@@ -581,19 +590,19 @@ if (menuContainer) {
     });
 
     return `
-    <option value="">${assignedTableId ? "Change table" : "Select table"}</option>
-    ${availableTables
-      .map(
-        (table) => `
+      <option value="">${assignedTableId ? "Change table" : "Select table"}</option>
+      ${availableTables
+        .map(
+          (table) => `
         <option value="${table.id}"
           ${Number(table.id) === Number(assignedTableId) ? "selected" : ""}>
           ${escapeHTML(table.tableNumber)} · ${escapeHTML(table.seatingArea)}
           (${escapeHTML(table.capacity)} seats)
         </option>
       `,
-      )
-      .join("")}
-  `;
+        )
+        .join("")}
+    `;
   }
 
   // Reservations
@@ -611,9 +620,11 @@ if (menuContainer) {
           <thead>
             <tr>
               <th>Customer</th>
+              <th>Phone</th>
               <th>Date</th>
               <th>Time</th>
               <th>Guests</th>
+              <th>Special Request</th>
               <th>Table</th>
               <th>Status</th>
               <th>Actions</th>
@@ -625,9 +636,11 @@ if (menuContainer) {
                 (reservation) => `
               <tr>
                 <td>${escapeHTML(reservation.customerName)}</td>
+                <td>${escapeHTML(reservation.phone || "—")}</td>
                 <td>${escapeHTML(reservation.reservationDate)}</td>
                 <td>${escapeHTML(reservation.reservationTime)}</td>
                 <td>${escapeHTML(reservation.guests)}</td>
+                <td>${escapeHTML(reservation.specialRequest || "—")}</td>
                 <td>
                   <select class="admin-status-select"
                     data-action="reservation-table"
@@ -707,6 +720,7 @@ if (menuContainer) {
       await loadDashboard();
     }
   });
+
   reservationContainer.addEventListener("click", async (event) => {
     const button = event.target.closest(
       'button[data-action="delete-reservation"]',
@@ -745,6 +759,7 @@ if (menuContainer) {
               <th>Customer</th>
               <th>Subject</th>
               <th>Email</th>
+              <th>Phone</th>
               <th>Status</th>
               <th>Actions</th>
             </tr>
@@ -757,6 +772,7 @@ if (menuContainer) {
                 <td>${escapeHTML(enquiry.customerName)}</td>
                 <td>${escapeHTML(enquiry.subject)}</td>
                 <td>${escapeHTML(enquiry.email)}</td>
+                <td>${escapeHTML(enquiry.phone || "—")}</td>
                 <td>
                   <select class="admin-status-select"
                     data-action="enquiry-status"
@@ -774,9 +790,14 @@ if (menuContainer) {
                   </select>
                 </td>
                 <td>
-                  <button class="admin-small-btn admin-delete-btn"
-                    data-action="delete-enquiry"
-                    data-id="${enquiry.id}">Delete</button>
+                  <div class="admin-row-actions">
+                    <button class="admin-small-btn"
+                      data-action="view-enquiry"
+                      data-id="${enquiry.id}">View Message</button>
+                    <button class="admin-small-btn admin-delete-btn"
+                      data-action="delete-enquiry"
+                      data-id="${enquiry.id}">Delete</button>
+                  </div>
                 </td>
               </tr>
             `,
@@ -808,21 +829,43 @@ if (menuContainer) {
   });
 
   enquiryContainer.addEventListener("click", async (event) => {
-    const button = event.target.closest('button[data-action="delete-enquiry"]');
+    const button = event.target.closest("button[data-action]");
 
     if (!button) return;
 
-    if (!confirm("Delete this enquiry permanently?")) return;
+    const id = Number(button.dataset.id);
+    const enquiry = enquiries.find((item) => Number(item.id) === id);
 
-    try {
-      await request(`/enquiries/${button.dataset.id}`, {
-        method: "DELETE",
-      });
+    if (!enquiry) return;
 
-      showMessage("Enquiry deleted.");
-      await loadDashboard();
-    } catch (error) {
-      showMessage(error.message || "Unable to delete enquiry.", true);
+    if (button.dataset.action === "view-enquiry") {
+      const details = [
+        `Customer: ${enquiry.customerName || "—"}`,
+        `Email: ${enquiry.email || "—"}`,
+        `Phone: ${enquiry.phone || "—"}`,
+        `Subject: ${enquiry.subject || "—"}`,
+        "",
+        "Message:",
+        enquiry.message || "No message provided.",
+      ].join("\n");
+
+      window.alert(details);
+      return;
+    }
+
+    if (button.dataset.action === "delete-enquiry") {
+      if (!confirm("Delete this enquiry permanently?")) return;
+
+      try {
+        await request(`/enquiries/${id}`, {
+          method: "DELETE",
+        });
+
+        showMessage("Enquiry deleted.");
+        await loadDashboard();
+      } catch (error) {
+        showMessage(error.message || "Unable to delete enquiry.", true);
+      }
     }
   });
 
