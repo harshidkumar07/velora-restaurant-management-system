@@ -175,7 +175,8 @@
 }
 
 .form-group input,
-.form-group textarea {
+.form-group textarea,
+.form-group select {
   width: 100%;
   padding: 14px 15px;
   background: var(--color-black);
@@ -186,8 +187,14 @@
   outline: none;
 }
 
+.form-group select {
+  cursor: pointer;
+  appearance: none;
+}
+
 .form-group input:focus,
-.form-group textarea:focus {
+.form-group textarea:focus,
+.form-group select:focus {
   border-color: var(--color-gold);
 }
 

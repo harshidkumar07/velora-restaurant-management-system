@@ -178,7 +178,7 @@ nav ul li a:hover::after {
       rgba(13, 8, 9, 0.85) 100%
     ),
     linear-gradient(rgba(74, 22, 35, 0.22), rgba(13, 8, 9, 0.7)),
-    url("../images/hero.png") center/cover no-repeat;
+    url("../images/hero.webp") center/cover no-repeat;
 }
 
 .hero-content {

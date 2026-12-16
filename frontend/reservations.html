@@ -83,12 +83,21 @@
 
             <div class="form-group">
               <label for="reservationTime">Reservation Time</label>
-              <input
-                type="time"
-                id="reservationTime"
-                name="reservationTime"
-                required
-              />
+              <select id="reservationTime" name="reservationTime" required>
+                <option value="">Select a time</option>
+
+                <optgroup label="Lunch">
+                  <option value="11:00">11:00 AM</option>
+                  <option value="12:00">12:00 PM</option>
+                  <option value="13:00">1:00 PM</option>
+                </optgroup>
+
+                <optgroup label="Dinner">
+                  <option value="19:00">7:00 PM</option>
+                  <option value="20:00">8:00 PM</option>
+                  <option value="21:00">9:00 PM</option>
+                </optgroup>
+              </select>
             </div>
           </div>
 

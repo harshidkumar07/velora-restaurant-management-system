@@ -1,3 +1,3 @@
 window.VELORA_CONFIG = {
-  API_BASE_URL: "http://127.0.0.1:8080/api",
+  API_BASE_URL: "https://velora-backend-5ct1.onrender.com/api",
 };
