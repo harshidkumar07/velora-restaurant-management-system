@@ -31,11 +31,17 @@ public class SecurityConfig {
     public SecurityFilterChain securityFilterChain(HttpSecurity http)
             throws Exception {
 
+        CookieCsrfTokenRepository csrfTokenRepository =
+            CookieCsrfTokenRepository.withHttpOnlyFalse();
+
+        csrfTokenRepository.setCookieCustomizer(cookie -> cookie
+            .sameSite("None")
+            .secure(true)
+        );
+
         http
             .csrf(csrf -> csrf
-                .csrfTokenRepository(
-                    CookieCsrfTokenRepository.withHttpOnlyFalse()
-                )
+                .csrfTokenRepository(csrfTokenRepository)
                 .csrfTokenRequestHandler(
                     new CsrfTokenRequestAttributeHandler()
                 )
@@ -98,7 +104,10 @@ public class SecurityConfig {
         CorsConfiguration configuration = new CorsConfiguration();
 
         configuration.setAllowedOrigins(
-            List.of("http://127.0.0.1:5500")
+            List.of(
+                "http://127.0.0.1:5500",
+                "https://velora-fine-dine.parmarharshid23.workers.dev"
+            )
         );
 
         configuration.setAllowedMethods(
