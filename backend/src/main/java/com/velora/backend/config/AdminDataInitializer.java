@@ -16,12 +16,7 @@ public class AdminDataInitializer {
             @Value("${app.admin.password:}") String password) {
 
         return args -> {
-            System.out.println("Admin initializer started.");
-            System.out.println("Username configured: " + !username.isBlank());
-            System.out.println("Password configured: " + !password.isBlank());
-
             if (username.isBlank() || password.isBlank()) {
-                System.out.println("Admin creation skipped: missing environment variables.");
                 return;
             }
 
@@ -33,11 +28,8 @@ public class AdminDataInitializer {
 
             try {
                 adminService.createAdmin(username, password);
-                System.out.println("Initial admin account created.");
             } catch (IllegalArgumentException exception) {
-                if ("Username already exists".equals(exception.getMessage())) {
-                    System.out.println("Admin account already exists.");
-                } else {
+                if (!"Username already exists".equals(exception.getMessage())) {
                     throw exception;
                 }
             }

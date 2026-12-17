@@ -125,6 +125,8 @@ VELORA/
 │   ├── contact.jpg
 │   └── admin.jpg
 │
+├── menu-data.sql
+├── menu-data-production.sql
 ├── .gitignore
 └── README.md
 ```
@@ -148,14 +150,15 @@ MySQL stores the application data, while Spring Data JPA and Hibernate handle da
 
 Reservations follow predefined restaurant operating hours.
 
-| Session | Time |
-|---|---|
-| Lunch | 11 AM – 3 PM |
-| Dinner | 7 PM – 11 PM |
+| Session | Time         |
+| ------- | ------------ |
+| Lunch   | 11 AM – 1 PM |
+| Dinner  | 7 PM – 9 PM |
 
 The reservation system includes the following rules:
 
-- Reservations cannot be created for past dates.
+- Reservations cannot be created for past dates or past times.
+- Reservation start times must be within the lunch or dinner window.
 - Bookings must fall within the defined dining hours.
 - Each reservation occupies a table for two hours.
 - The selected table must be active and have sufficient capacity.
@@ -208,9 +211,26 @@ export DB_PASSWORD
 echo
 ```
 
-Enter your MySQL password when prompted.
+Enter your MySQL password when prompted. Set the initial admin credentials in environment variables before starting the backend:
 
-### 4. Run the Backend
+```bash
+export APP_ADMIN_USERNAME="your-admin-username"
+export APP_ADMIN_PASSWORD="a-password-of-at-least-12-characters"
+```
+
+Do not commit real database or admin credentials.
+
+### 4. Import the Menu Data
+
+Create the schema and start the backend once so JPA creates the tables, or create/import the database from the SQL dump. To load the included menu seed data:
+
+```bash
+mysql -u root -p velora_db < ../menu-data.sql
+```
+
+Use `menu-data-production.sql` instead when preparing a production MySQL import. Review and adjust credentials and SQL settings for the target database before importing.
+
+### 5. Run the Backend
 
 ```bash
 ./mvnw spring-boot:run
@@ -218,7 +238,7 @@ Enter your MySQL password when prompted.
 
 The Spring Boot application runs on port `8080`.
 
-### 5. Run the Frontend
+### 6. Run the Frontend
 
 Open the project in Visual Studio Code.
 
@@ -255,6 +275,12 @@ VELORA uses separate hosting services for its frontend and backend.
 | Source Code | GitHub |
 
 Frontend updates are uploaded to Cloudflare manually. Backend updates are deployed through the connected GitHub repository.
+
+- Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `APP_ADMIN_USERNAME`, `APP_ADMIN_PASSWORD` and `PORT` in the backend hosting environment.
+- Set `frontend/js/config.js` to the deployed backend `/api` URL.
+- Keep the backend origin in the CORS allowlist and keep session cookies secure with `SameSite=None` for cross-origin admin sessions.
+- Import `menu-data-production.sql` only after reviewing its database and SQL-mode settings.
+- Configure HTTPS for both frontend and backend; secure, cross-site session cookies require HTTPS.
 
 ## Project Status
 

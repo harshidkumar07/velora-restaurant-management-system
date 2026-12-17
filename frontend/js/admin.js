@@ -116,7 +116,6 @@ if (menuContainer) {
       updateCategoryOptions();
     } catch (error) {
       showMessage(error.message || "Unable to load dashboard.", true);
-      console.error(error);
     }
   }
 

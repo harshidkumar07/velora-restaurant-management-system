@@ -1,6 +1,7 @@
 package com.velora.backend.controller;
 
 import com.velora.backend.entity.RestaurantTable;
+import com.velora.backend.enums.ReservationStatus;
 import com.velora.backend.repository.RestaurantTableRepository;
 import com.velora.backend.repository.ReservationRepository;
 import jakarta.validation.Valid;
@@ -53,6 +54,22 @@ public class RestaurantTableController {
                 && repository.existsByTableNumber(updated.getTableNumber())) {
             throw new ResponseStatusException(
                     HttpStatus.CONFLICT, "Table number already exists");
+        }
+
+        if (updated.getCapacity() < table.getCapacity()) {
+            boolean exceedsCapacity = reservationRepository
+                    .findByRestaurantTable_Id(id)
+                    .stream()
+                    .anyMatch(reservation ->
+                            !ReservationStatus.CANCELLED.name()
+                                    .equals(reservation.getStatus())
+                                    && reservation.getGuests() > updated.getCapacity());
+
+            if (exceedsCapacity) {
+                throw new ResponseStatusException(
+                        HttpStatus.CONFLICT,
+                        "Table capacity cannot be reduced below an existing reservation");
+            }
         }
 
         table.setTableNumber(updated.getTableNumber());

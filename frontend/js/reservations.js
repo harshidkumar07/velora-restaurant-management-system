@@ -3,6 +3,7 @@ const reservationMessage = document.getElementById("reservation-message");
 const submitButton = reservationForm.querySelector('button[type="submit"]');
 
 const dateInput = document.getElementById("reservationDate");
+const timeInput = document.getElementById("reservationTime");
 
 function getLocalDate() {
   const now = new Date();
@@ -15,8 +16,50 @@ function getLocalDate() {
 
 dateInput.min = getLocalDate();
 
+function validateReservationDateTime() {
+  const date = dateInput.value;
+  const time = timeInput.value;
+
+  if (!date || !time) {
+    return "Please select a reservation date and time.";
+  }
+
+  const now = new Date();
+  const localToday = getLocalDate();
+
+  if (date < localToday) {
+    return "Reservations cannot be made for past dates.";
+  }
+
+  if (date === localToday) {
+    const [hours, minutes] = time.split(":").map(Number);
+    const reservationTime = new Date(now);
+    reservationTime.setHours(hours, minutes, 0, 0);
+
+    if (reservationTime <= now) {
+      return "Reservations cannot be made for past times.";
+    }
+  }
+
+  const [hours] = time.split(":").map(Number);
+  const validLunch = hours >= 11 && hours <= 13;
+  const validDinner = hours >= 19 && hours <= 21;
+
+  if (!validLunch && !validDinner) {
+    return "Reservations can start from 11 AM to 1 PM or 7 PM to 9 PM.";
+  }
+
+  return "";
+}
+
 reservationForm.addEventListener("submit", async (event) => {
   event.preventDefault();
+
+  const validationMessage = validateReservationDateTime();
+  if (validationMessage) {
+    reservationMessage.textContent = validationMessage;
+    return;
+  }
 
   reservationMessage.textContent = "";
   submitButton.disabled = true;
@@ -39,8 +82,6 @@ reservationForm.addEventListener("submit", async (event) => {
       body: JSON.stringify(reservation),
     });
 
-    console.log("Reservation response:", response);
-
     if (response?.bookingReference) {
       reservationMessage.textContent =
         `Your reservation request has been submitted successfully. ` +
@@ -57,8 +98,6 @@ reservationForm.addEventListener("submit", async (event) => {
   } catch (error) {
     reservationMessage.textContent =
       error.message || "Unable to submit your reservation. Please try again.";
-
-    console.error("Reservation submission error:", error);
   } finally {
     submitButton.disabled = false;
     submitButton.textContent = "Request Reservation";

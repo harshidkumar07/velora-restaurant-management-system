@@ -10,6 +10,7 @@ import com.velora.backend.service.RateLimitService;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -23,9 +24,9 @@ import java.util.UUID;
 public class ReservationController {
 
     private static final LocalTime LUNCH_START = LocalTime.of(11, 0);
-    private static final LocalTime LUNCH_END = LocalTime.of(15, 0);
+    private static final LocalTime LUNCH_LAST_START = LocalTime.of(13, 0);
     private static final LocalTime DINNER_START = LocalTime.of(19, 0);
-    private static final LocalTime DINNER_END = LocalTime.of(23, 0);
+    private static final LocalTime DINNER_LAST_START = LocalTime.of(21, 0);
 
     private final ReservationRepository reservationRepository;
     private final RestaurantTableRepository tableRepository;
@@ -93,7 +94,7 @@ public class ReservationController {
                 .toUpperCase();
     }
 
-    private void validateReservationDateTime(
+    static void validateReservationDateTime(
             LocalDate date,
             LocalTime time) {
 
@@ -113,21 +114,19 @@ public class ReservationController {
         validateReservationTime(time);
     }
 
-    private void validateReservationTime(LocalTime time) {
-        LocalTime reservationEnd = time.plusHours(2);
-
+    static void validateReservationTime(LocalTime time) {
         boolean validLunch =
                 !time.isBefore(LUNCH_START) &&
-                !reservationEnd.isAfter(LUNCH_END);
+                !time.isAfter(LUNCH_LAST_START);
 
         boolean validDinner =
                 !time.isBefore(DINNER_START) &&
-                !reservationEnd.isAfter(DINNER_END);
+                !time.isAfter(DINNER_LAST_START);
 
         if (!validLunch && !validDinner) {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
-                    "Reservations are available from 11 AM to 3 PM and 7 PM to 11 PM. Each reservation lasts 2 hours.");
+                    "Reservations can start from 11 AM to 1 PM or 7 PM to 9 PM. Each reservation lasts 2 hours.");
         }
     }
 
@@ -147,6 +146,7 @@ public class ReservationController {
     }
 
     @PutMapping("/{id}/status")
+    @Transactional
     public Reservation updateStatus(
             @PathVariable Long id,
             @RequestBody ReservationStatus status) {
@@ -155,12 +155,22 @@ public class ReservationController {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Reservation not found"));
 
+        String currentStatus = reservation.getStatus();
+        if (!isValidStatusTransition(currentStatus, status)) {
+            throw new ResponseStatusException(
+                    HttpStatus.CONFLICT,
+                    "Invalid reservation status transition");
+        }
+
         RestaurantTable assignedTable = reservation.getRestaurantTable();
 
         boolean isActivating =
                 !ReservationStatus.CANCELLED.name().equals(status.name());
 
         if (assignedTable != null && isActivating) {
+            tableRepository.findByIdForUpdate(assignedTable.getId())
+                    .orElseThrow(() -> new ResponseStatusException(
+                            HttpStatus.NOT_FOUND, "Table not found"));
 
             LocalTime newStart = reservation.getReservationTime();
             LocalTime newEnd = newStart.plusHours(2);
@@ -195,7 +205,24 @@ public class ReservationController {
         return reservationRepository.save(reservation);
     }
 
+    static boolean isValidStatusTransition(
+            String currentStatus,
+            ReservationStatus newStatus) {
+        if (ReservationStatus.CANCELLED.name().equals(currentStatus)) {
+            return ReservationStatus.CANCELLED.equals(newStatus);
+        }
+        if (ReservationStatus.CONFIRMED.name().equals(currentStatus)) {
+            return ReservationStatus.CONFIRMED.equals(newStatus)
+                    || ReservationStatus.CANCELLED.equals(newStatus);
+        }
+        return ReservationStatus.PENDING.name().equals(currentStatus)
+                && (ReservationStatus.PENDING.equals(newStatus)
+                || ReservationStatus.CONFIRMED.equals(newStatus)
+                || ReservationStatus.CANCELLED.equals(newStatus));
+    }
+
     @PutMapping("/{id}/table/{tableId}")
+    @Transactional
     public Reservation assignTable(
             @PathVariable Long id,
             @PathVariable Long tableId) {
@@ -204,7 +231,7 @@ public class ReservationController {
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Reservation not found"));
 
-        RestaurantTable table = tableRepository.findById(tableId)
+        RestaurantTable table = tableRepository.findByIdForUpdate(tableId)
                 .orElseThrow(() -> new ResponseStatusException(
                         HttpStatus.NOT_FOUND, "Table not found"));
 
@@ -237,14 +264,7 @@ public class ReservationController {
                                 id
                         );
 
-        System.out.println("Checking table: " + table.getTableNumber());
-
         boolean alreadyBooked = existingReservations.stream()
-                .peek(other -> System.out.println(
-                        "FOUND: ID=" + other.getId()
-                        + ", TIME=" + other.getReservationTime()
-                        + ", TABLE=" + other.getRestaurantTable().getTableNumber()
-                ))
                 .anyMatch(other -> {
                     LocalTime existingStart = other.getReservationTime();
                     LocalTime existingEnd = existingStart.plusHours(2);
