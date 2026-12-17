@@ -1,14 +1,12 @@
-# VELORA
+# VELORA — Restaurant Website & Management System
 
-### Restaurant Website & Management System
+VELORA is a full-stack restaurant website and management system built with Java 21, Spring Boot, MySQL, HTML, CSS and JavaScript.
 
-VELORA is a full-stack restaurant website and management system built using Java 21, Spring Boot, MySQL, HTML, CSS and JavaScript.
-
-It combines a customer-facing restaurant website with an administrative dashboard. Customers can explore the menu, submit table reservations and send enquiries, while administrators can manage menu items, reservations, restaurant tables and customer enquiries through a centralized dashboard.
+The platform combines a customer-facing restaurant website with an administrative dashboard. Customers can explore the menu, request table reservations and submit enquiries, while administrators can manage menu items, reservations, restaurant tables and customer enquiries through a centralized dashboard.
 
 ## Live Demo
 
-- **Website:** https://velora-fine-dine.parmarharshid23.workers.dev/
+- **Website:** https://velora-fine-dine.parmarshid23.workers.dev/
 - **Backend:** https://velora-backend-5ct1.onrender.com
 - **GitHub Repository:** https://github.com/harshidkumar07/velora-restaurant-management-system
 
@@ -48,7 +46,7 @@ It combines a customer-facing restaurant website with an administrative dashboar
 ### Admin Dashboard
 
 - Admin authentication and session management.
-- Dashboard for managing restaurant operations.
+- Centralized dashboard for restaurant operations.
 - Create, update and delete menu categories.
 - Add, edit and manage menu items.
 - Manage menu item availability.
@@ -61,7 +59,7 @@ It combines a customer-facing restaurant website with an administrative dashboar
 ### Backend & Security
 
 - REST APIs built with Spring Boot.
-- MySQL database integration using Spring Data JPA and Hibernate.
+- MySQL integration using Spring Data JPA and Hibernate.
 - Spring Security for admin authentication.
 - CSRF protection for state-changing requests.
 - Login lockout after five consecutive failed attempts.
@@ -150,10 +148,10 @@ MySQL stores the application data, while Spring Data JPA and Hibernate handle da
 
 Reservations follow predefined restaurant operating hours.
 
-| Session | Time         |
-| ------- | ------------ |
-| Lunch   | 11 AM – 1 PM |
-| Dinner  | 7 PM – 9 PM |
+| Session | Time |
+|---|---|
+| Lunch | 11 AM – 1 PM |
+| Dinner | 7 PM – 9 PM |
 
 The reservation system includes the following rules:
 
@@ -211,7 +209,7 @@ export DB_PASSWORD
 echo
 ```
 
-Enter your MySQL password when prompted. Set the initial admin credentials in environment variables before starting the backend:
+Set the initial admin credentials:
 
 ```bash
 export APP_ADMIN_USERNAME="your-admin-username"
@@ -222,7 +220,9 @@ Do not commit real database or admin credentials.
 
 ### 4. Import the Menu Data
 
-Create the schema and start the backend once so JPA creates the tables, or create/import the database from the SQL dump. To load the included menu seed data:
+Create the schema and start the backend once so JPA creates the tables, or create/import the database from the SQL dump.
+
+To load the included menu seed data:
 
 ```bash
 mysql -u root -p velora_db < ../menu-data.sql
@@ -240,9 +240,7 @@ The Spring Boot application runs on port `8080`.
 
 ### 6. Run the Frontend
 
-Open the project in Visual Studio Code.
-
-Use Live Server to launch:
+Open the project in Visual Studio Code and use Live Server to launch:
 
 ```text
 frontend/index.html
@@ -276,11 +274,14 @@ VELORA uses separate hosting services for its frontend and backend.
 
 Frontend updates are uploaded to Cloudflare manually. Backend updates are deployed through the connected GitHub repository.
 
-- Set `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `APP_ADMIN_USERNAME`, `APP_ADMIN_PASSWORD` and `PORT` in the backend hosting environment.
-- Set `frontend/js/config.js` to the deployed backend `/api` URL.
-- Keep the backend origin in the CORS allowlist and keep session cookies secure with `SameSite=None` for cross-origin admin sessions.
-- Import `menu-data-production.sql` only after reviewing its database and SQL-mode settings.
-- Configure HTTPS for both frontend and backend; secure, cross-site session cookies require HTTPS.
+Production configuration includes:
+
+- Setting `DB_URL`, `DB_USERNAME`, `DB_PASSWORD`, `APP_ADMIN_USERNAME`, `APP_ADMIN_PASSWORD` and `PORT` in the backend hosting environment.
+- Configuring `frontend/js/config.js` with the deployed backend `/api` URL.
+- Keeping the backend origin in the CORS allowlist.
+- Configuring session cookies securely with `SameSite=None` for cross-origin admin sessions.
+- Importing `menu-data-production.sql` only after reviewing its database and SQL-mode settings.
+- Using HTTPS for both frontend and backend.
 
 ## Project Status
 
@@ -292,6 +293,14 @@ The customer website, admin dashboard, backend APIs, database integration and co
 
 Further improvements may be introduced in future updates.
 
----
+## Author
 
-**Built with Java, Spring Boot, MySQL and JavaScript.**
+**Harshid Kumar**
+
+[GitHub Profile](https://github.com/harshidkumar07)
+
+## Copyright
+
+Copyright (c) 2026 Harshid Kumar. All rights reserved.
+
+No license is granted to copy, modify, distribute or reuse this project's source code without prior written permission from the author.
