@@ -16,6 +16,7 @@ import org.springframework.web.server.ResponseStatusException;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
+import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/reservations")
@@ -76,10 +77,20 @@ public class ReservationController {
         reservation.setGuests(request.getGuests());
         reservation.setSpecialRequest(request.getSpecialRequest());
 
+        reservation.setBookingReference(generateBookingReference());
+
         reservation.setStatus(ReservationStatus.PENDING.name());
         reservation.setRestaurantTable(null);
 
         return reservationRepository.save(reservation);
+    }
+
+    private String generateBookingReference() {
+        return "VEL-" + UUID.randomUUID()
+                .toString()
+                .replace("-", "")
+                .substring(0, 12)
+                .toUpperCase();
     }
 
     private void validateReservationDateTime(

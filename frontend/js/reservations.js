@@ -34,13 +34,22 @@ reservationForm.addEventListener("submit", async (event) => {
   };
 
   try {
-    await apiRequest("/reservations", {
+    const response = await apiRequest("/reservations", {
       method: "POST",
       body: JSON.stringify(reservation),
     });
 
-    reservationMessage.textContent =
-      "Your reservation request has been submitted successfully.";
+    console.log("Reservation response:", response);
+
+    if (response?.bookingReference) {
+      reservationMessage.textContent =
+        `Your reservation request has been submitted successfully. ` +
+        `Your booking reference is ${response.bookingReference}. ` +
+        "Please keep it for future reference.";
+    } else {
+      reservationMessage.textContent =
+        "Your reservation request has been submitted successfully.";
+    }
 
     reservationForm.reset();
     dateInput.min = getLocalDate();
