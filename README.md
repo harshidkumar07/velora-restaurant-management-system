@@ -2,9 +2,15 @@
 
 ### Restaurant Website & Management System
 
-VELORA is a full-stack restaurant management project built using Java, Spring Boot, MySQL, HTML, CSS and JavaScript.
+VELORA is a full-stack restaurant website and management system built using Java 21, Spring Boot, MySQL, HTML, CSS and JavaScript.
 
-The application includes a customer-facing restaurant website and an admin dashboard. Customers can browse menu items, submit reservations and send enquiries. Administrators can manage menu items, reservations, restaurant tables and customer enquiries.
+It combines a customer-facing restaurant website with an administrative dashboard. Customers can explore the menu, submit table reservations and send enquiries, while administrators can manage menu items, reservations, restaurant tables and customer enquiries through a centralized dashboard.
+
+## Live Demo
+
+- **Website:** https://velora-fine-dine.parmarshid23.workers.dev/
+- **Backend:** https://velora-backend-5ct1.onrender.com
+- **GitHub Repository:** https://github.com/harshidkumar07/velora-restaurant-management-system
 
 ## Screenshots
 
@@ -16,8 +22,8 @@ The application includes a customer-facing restaurant website and an admin dashb
 
 **Menu and Reservations**
 
-| Menu                          | Reservations                                 |
-| ----------------------------- | -------------------------------------------- |
+| Menu | Reservations |
+|---|---|
 | ![Menu](screenshots/menu.jpg) | ![Reservations](screenshots/reservation.jpg) |
 
 **Contact**
@@ -32,50 +38,52 @@ The application includes a customer-facing restaurant website and an admin dashb
 
 ### Customer Side
 
-- View menu categories and menu items.
+- Browse menu categories and menu items.
 - View item descriptions, prices and images.
 - Submit table reservation requests.
+- Receive a unique booking reference after submitting a reservation.
 - Submit contact enquiries.
-- Responsive layouts for mobile and desktop.
+- Responsive layouts for desktop and mobile devices.
 
-### Admin Side
+### Admin Dashboard
 
-- Admin login and session management.
+- Admin authentication and session management.
 - Dashboard for managing restaurant operations.
 - Create, update and delete menu categories.
 - Add, edit and manage menu items.
-- Change menu item availability.
+- Manage menu item availability.
 - View reservations and update their status.
+- View customer booking references.
 - Assign tables to reservations.
 - Add, update and manage restaurant tables.
 - View and manage customer enquiries.
 
 ### Backend & Security
 
-- REST API endpoints using Spring Boot.
+- REST APIs built with Spring Boot.
 - MySQL database integration using Spring Data JPA and Hibernate.
 - Spring Security for admin authentication.
 - CSRF protection for state-changing requests.
 - Login lockout after five consecutive failed attempts.
 - Honeypot and in-memory rate limiting for public forms.
 - Server-side validation for reservation requests.
-- Validation for table capacity and overlapping bookings.
+- Table capacity and overlapping booking validation.
 - Safe DOM-based rendering of menu content.
 
 ## Tech Stack
 
-| Technology      | Usage                           |
-| --------------- | ------------------------------- |
-| Java 21         | Backend development             |
-| Spring Boot     | REST APIs and application logic |
-| Spring Security | Authentication and security     |
-| Spring Data JPA | Database operations             |
-| Hibernate       | ORM                             |
-| MySQL           | Database                        |
-| HTML5           | Page structure                  |
-| CSS3            | Styling and responsive layouts  |
-| JavaScript      | Frontend functionality          |
-| Maven           | Build and dependency management |
+| Technology | Usage |
+|---|---|
+| Java 21 | Backend development |
+| Spring Boot | REST APIs and application logic |
+| Spring Security | Authentication and security |
+| Spring Data JPA | Database operations |
+| Hibernate | Object-relational mapping |
+| MySQL | Database |
+| HTML5 | Page structure |
+| CSS3 | Styling and responsive layouts |
+| JavaScript | Frontend functionality |
+| Maven | Build and dependency management |
 
 ## Project Structure
 
@@ -128,21 +136,22 @@ The frontend communicates with the Spring Boot backend through REST APIs.
 The backend handles:
 
 - Request processing and validation.
-- Admin authentication and session handling.
+- Admin authentication and session management.
 - Menu and reservation management.
 - Table assignment and availability checks.
+- Customer enquiries.
 - Database operations.
 
-MySQL stores the application data. Spring Data JPA and Hibernate are used to interact with the database.
+MySQL stores the application data, while Spring Data JPA and Hibernate handle database interactions.
 
 ## Reservation Logic
 
 Reservations follow predefined restaurant operating hours.
 
-| Session | Time         |
-| ------- | ------------ |
-| Lunch   | 11 AM – 3 PM |
-| Dinner  | 7 PM – 11 PM |
+| Session | Time |
+|---|---|
+| Lunch | 11 AM – 3 PM |
+| Dinner | 7 PM – 11 PM |
 
 The reservation system includes the following rules:
 
@@ -152,8 +161,9 @@ The reservation system includes the following rules:
 - The selected table must be active and have sufficient capacity.
 - A table cannot be assigned to another overlapping, non-cancelled reservation.
 - Cancelled reservations do not block table availability.
+- Each submitted reservation receives a unique booking reference.
 
-These checks are performed on the backend rather than relying only on frontend validation.
+These validations are handled on the backend rather than relying exclusively on frontend checks.
 
 ## Running Locally
 
@@ -167,11 +177,9 @@ These checks are performed on the backend rather than relying only on frontend v
 ### 1. Clone the Repository
 
 ```bash
-git clone YOUR_GITHUB_REPOSITORY_URL
+git clone https://github.com/harshidkumar07/velora-restaurant-management-system.git
 cd velora-restaurant-management-system
 ```
-
-Replace the URL with the actual GitHub repository URL.
 
 ### 2. Create the Database
 
@@ -197,6 +205,7 @@ export DB_USERNAME="root"
 
 read -s "DB_PASSWORD?Enter MySQL password: "
 export DB_PASSWORD
+echo
 ```
 
 Enter your MySQL password when prompted.
@@ -230,19 +239,32 @@ http://127.0.0.1:5500/frontend/
 - Database credentials are read from environment variables.
 - The frontend API base URL is configured separately.
 - Environment files containing credentials are excluded from Git.
-- Session cookie files and generated build directories are also excluded.
+- Generated build directories and sensitive configuration files are excluded from version control.
 
-For production deployment, database credentials, API URLs, CORS settings and session-cookie configuration must be updated for the hosting environment.
+For production deployment, database credentials, API URLs, CORS settings and session-cookie configuration must match the hosting environment.
+
+## Deployment
+
+VELORA uses separate hosting services for its frontend and backend.
+
+| Component | Platform |
+|---|---|
+| Frontend | Cloudflare Workers |
+| Backend | Render |
+| Database | TiDB Cloud |
+| Source Code | GitHub |
+
+Frontend updates are uploaded to Cloudflare manually. Backend updates are deployed through the connected GitHub repository.
 
 ## Project Status
 
-**Development: Completed**
+**Development:** Core functionality implemented.
 
-**Deployment: Pending**
+**Deployment:** Live.
 
-The customer website, admin dashboard, backend APIs, database integration and core reservation management functionality have been implemented.
+The customer website, admin dashboard, backend APIs, database integration and core reservation management functionality have been implemented and deployed.
 
-Production deployment is not yet configured.
+Further improvements may be introduced in future updates.
 
 ---
 
