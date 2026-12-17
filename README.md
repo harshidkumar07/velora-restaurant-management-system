@@ -6,7 +6,7 @@ The platform combines a customer-facing restaurant website with an administrativ
 
 ## Live Demo
 
-- **Website:** https://velora-fine-dine.parmarshid23.workers.dev/
+- **Website:** https://velora-fine-dine.parmarharshid23.workers.dev/
 - **Backend:** https://velora-backend-5ct1.onrender.com
 - **GitHub Repository:** https://github.com/harshidkumar07/velora-restaurant-management-system
 
