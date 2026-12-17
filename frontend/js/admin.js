@@ -619,6 +619,7 @@ if (menuContainer) {
         <table class="admin-table">
           <thead>
             <tr>
+              <th>Booking Reference</th>
               <th>Customer</th>
               <th>Phone</th>
               <th>Date</th>
@@ -635,6 +636,7 @@ if (menuContainer) {
               .map(
                 (reservation) => `
               <tr>
+                <td>${escapeHTML(reservation.bookingReference || "—")}</td>
                 <td>${escapeHTML(reservation.customerName)}</td>
                 <td>${escapeHTML(reservation.phone || "—")}</td>
                 <td>${escapeHTML(reservation.reservationDate)}</td>
